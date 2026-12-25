@@ -486,7 +486,8 @@ def download_resume(request, application_id):
             filename=os.path.basename(file_path)
         )
 
-    except Http404:
+    except Http404 as e:
+        logger.exception("Resume download returned 404: %s", e)
         raise
     except Exception:
         logger.exception("Resume download failed")
