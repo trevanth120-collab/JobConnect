@@ -58,25 +58,26 @@ class Application(models.Model):
             )
         ]
 
+
 class CandidateProfile(models.Model):
     user = models.OneToOneField(
-    settings.AUTH_USER_MODEL,
-    on_delete=models.CASCADE
-)
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE
+    )
 
     full_name = models.CharField(max_length=100)
     phone = models.CharField(max_length=15)
     skills = models.TextField(blank=True)
+
     resume = models.FileField(
-    upload_to='resumes/',
-    blank=True,
-    null=True
-)
+        upload_to='resumes/',
+        blank=True,
+        null=True,
+        max_length=255
+    )
 
     def __str__(self):
         return self.user.username
-
-
 
 
 class SavedJob(models.Model):

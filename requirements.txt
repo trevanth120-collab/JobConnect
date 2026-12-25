@@ -2,3 +2,6 @@ Django==5.2.20
 gunicorn
 whitenoise
 PyMySQL==1.2.4
+cloudinary==1.49.0
+git+https://github.com/klis87/django-cloudinary-storage.git@4d17f7db908c4fe4618ff9595fb1fb1c5c722fbe
+python-dotenv==1.2.4

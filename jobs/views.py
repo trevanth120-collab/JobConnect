@@ -1,4 +1,8 @@
 
+import time
+from django.http import HttpResponseRedirect
+import cloudinary.uploader
+import cloudinary.utils
 from django.db.models import Count
 from django.contrib import messages
 from django.core.paginator import Paginator
@@ -203,22 +207,60 @@ def user_logout(request):
     logout(request)
     return redirect('home')
 
+
 @login_required(login_url='login')
 def candidate_profile(request):
     profile, created = CandidateProfile.objects.get_or_create(
-    user=request.user,
-    defaults={
-        'full_name': '',
-        'phone': '',
-        'skills': ''
-    }
-)
+        user=request.user,
+        defaults={
+            'full_name': '',
+            'phone': '',
+            'skills': ''
+        }
+    )
+
     if request.method == 'POST':
-        form = CandidateProfileForm(request.POST, request.FILES, instance=profile)
+        form = CandidateProfileForm(
+            request.POST,
+            request.FILES,
+            instance=profile
+        )
 
         if form.is_valid():
-            form.save()
-            return redirect('candidate_profile')
+            uploaded_resume = request.FILES.get('resume')
+
+            try:
+                profile = form.save(commit=False)
+
+                if uploaded_resume:
+                    # Upload resume directly to Cloudinary
+                    result = cloudinary.uploader.upload(
+                        uploaded_resume,
+                        resource_type='raw',
+                        type='authenticated',
+                        folder='jobconnect/resumes',
+                        use_filename=True,
+                        unique_filename=True
+                    )
+
+                    # Store Cloudinary public ID in the FileField column
+                    profile.resume = result['public_id']
+
+                profile.save()
+                form.save_m2m()
+
+                messages.success(
+                    request,
+                    'Profile updated successfully!'
+                )
+
+                return redirect('candidate_profile')
+
+            except Exception:
+                messages.error(
+                    request,
+                    'Profile update failed. Please try again.'
+                )
 
     else:
         form = CandidateProfileForm(instance=profile)
@@ -455,6 +497,7 @@ from django.http import FileResponse, Http404, HttpResponseServerError
 
 logger = logging.getLogger(__name__)
 
+
 @login_required(login_url='login')
 @recruiter_required
 def download_resume(request, application_id):
@@ -473,26 +516,37 @@ def download_resume(request, application_id):
         if not profile.resume:
             raise Http404("Resume not found")
 
-        file_path = profile.resume.path
+        # Get the Cloudinary public ID
+        public_id = profile.resume.name
 
-        logger.info("Resume download requested. File exists: %s", os.path.isfile(file_path))
+        # Extract the PDF format from the raw asset identifier
+        file_format = os.path.splitext(public_id)[1].lstrip('.')
 
-        if not os.path.isfile(file_path):
-            raise Http404("Resume file is missing from storage")
+        if not file_format:
+            raise Http404("Resume format not found")
 
-        return FileResponse(
-            profile.resume.open('rb'),
-            as_attachment=True,
-            filename=os.path.basename(file_path)
+        # Generate a temporary download URL (5 minutes)
+        expires_at = int(time.time()) + 300
+
+        download_url = cloudinary.utils.private_download_url(
+            public_id,
+            file_format,
+            resource_type='raw',
+            type='authenticated',
+            expires_at=expires_at,
+            attachment=True
         )
 
-    except Http404 as e:
-        logger.exception("Resume download returned 404: %s", e)
+        return HttpResponseRedirect(download_url)
+
+    except Http404:
         raise
+
     except Exception:
         logger.exception("Resume download failed")
-        return HttpResponseServerError("Resume download failed. Check server logs.")
-
+        return HttpResponseServerError(
+            "Resume download failed. Check server logs."
+        )
 
 
 @login_required(login_url='login')
