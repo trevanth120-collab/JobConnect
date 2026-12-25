@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Apply for Job - JobConnect</title>
+</head>
+<body>
+
+    <h1>Apply for {{ job.title }}</h1>
+
+    <h3>Company: {{ job.company }}</h3>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Submit Application</button>
+
+    </form>
+
+    <a href="/">Back to Home</a>
+
+</body>
+</html>

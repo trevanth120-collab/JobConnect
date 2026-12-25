@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Delete Job - JobConnect</title>
+</head>
+<body>
+
+    <h1>Delete Job</h1>
+
+    <p>Are you sure you want to delete this job?</p>
+
+    <h3>{{ job.title }}</h3>
+
+    <p>Company: {{ job.company }}</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <button type="submit">
+            Yes, Delete Job
+        </button>
+    </form>
+
+    <br>
+
+    <a href="{% url 'recruiter_dashboard' %}">
+        Cancel
+    </a>
+
+</body>
+</html>

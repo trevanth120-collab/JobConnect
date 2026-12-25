@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Post a New Job</title>
+</head>
+<body>
+
+    <h1>Post a New Job</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Post Job</button>
+    </form>
+
+    <br>
+
+    <a href="{% url 'recruiter_dashboard' %}">
+        Back to Dashboard
+    </a>
+
+</body>
+</html>

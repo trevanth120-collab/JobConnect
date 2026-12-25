@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Candidate Registration - JobConnect</title>
+</head>
+<body>
+
+    <h1>Create Your JobConnect Account</h1>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Register</button>
+
+    </form>
+
+    <p>Already have an account? Login here.</p>
+
+    <a href="/">Back to Home</a>
+
+</body>
+</html>

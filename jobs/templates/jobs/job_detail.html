@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Job Details - JobConnect</title>
+</head>
+<body>
+
+    <h1>{{ job.title }}</h1>
+    <h2>{{ job.company }}</h2>
+
+    <p>Salary: {{ job.salary }}</p>
+    <p>Location: {{ job.location }}</p>
+    <a href="{% url 'apply_job' job.id %}">
+    <button type="button">Apply Now</button>
+    </a>
+    <a href="/">Back to Home</a>
+
+</body>
+</html>
