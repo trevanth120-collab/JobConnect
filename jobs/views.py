@@ -448,32 +448,50 @@ def view_applicants(request, job_id):
     )
 
 
+
+import logging
+import os
+from django.http import FileResponse, Http404, HttpResponseServerError
+
+logger = logging.getLogger(__name__)
+
 @login_required(login_url='login')
 @recruiter_required
 def download_resume(request, application_id):
+    try:
+        application = get_object_or_404(
+            Application,
+            id=application_id,
+            job__posted_by=request.user
+        )
 
-    application = get_object_or_404(
-        Application,
-        id=application_id,
-        job__posted_by=request.user
-    )
+        profile = get_object_or_404(
+            CandidateProfile,
+            user=application.candidate
+        )
 
-    if not application.candidate:
-        raise Http404("Resume not found")
+        if not profile.resume:
+            raise Http404("Resume not found")
 
-    profile = get_object_or_404(
-        CandidateProfile,
-        user=application.candidate
-    )
+        file_path = profile.resume.path
 
-    if not profile.resume:
-        raise Http404("Resume not found")
+        logger.info("Resume download requested. File exists: %s", os.path.isfile(file_path))
 
-    return FileResponse(
-        profile.resume.open('rb'),
-        as_attachment=True,
-        filename=profile.resume.name.split('/')[-1]
-    )
+        if not os.path.isfile(file_path):
+            raise Http404("Resume file is missing from storage")
+
+        return FileResponse(
+            profile.resume.open('rb'),
+            as_attachment=True,
+            filename=os.path.basename(file_path)
+        )
+
+    except Http404:
+        raise
+    except Exception:
+        logger.exception("Resume download failed")
+        return HttpResponseServerError("Resume download failed. Check server logs.")
+
 
 
 @login_required(login_url='login')
